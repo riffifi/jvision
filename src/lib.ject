@@ -1,0 +1,42 @@
+import "@native/jvision" as native
+
+export fn dataset(images, labels, width, height, classes, pixel_max = 255)
+    return native.dataset(images, labels, width, height, classes, pixel_max)
+end
+
+# Headerless CSV with row-major grayscale pixels, then one integer class.
+export fn load_csv(path, width, height, classes, pixel_max = 255)
+    return native.load_csv(path, width, height, classes, pixel_max)
+end
+
+export fn classifier(width, height, classes, hidden = 64, pixel_max = 255, seed = 42)
+    return native.classifier(width, height, classes, hidden, pixel_max, seed)
+end
+
+export fn fit(model, data, epochs = 20, batch_size = 32, rate = 0.003, seed = 17)
+    return native.fit(model, data, epochs, batch_size, rate, seed)
+end
+
+export fn evaluate(model, data)
+    return native.evaluate(model, data)
+end
+
+export fn predict(model, pixels)
+    return native.predict(model, pixels)
+end
+
+export fn sample(data, index)
+    return native.sample(data, index)
+end
+
+export fn info(model_or_data)
+    return native.info(model_or_data)
+end
+
+export fn save(model, path)
+    return native.save(model, path)
+end
+
+export fn load(path)
+    return native.load(path)
+end

@@ -1,0 +1,46 @@
+import "../src/lib" as vision
+import "system" as system
+import "json" as json
+import "io" as io
+
+let args = system.args()
+if len(args) != 4 then
+    print "Usage: ject examples/train_digits.ject TRAIN_CSV TEST_CSV NEW_MODEL_JSON NEW_REPORT_JSON"
+    system.exit(2)
+end
+assert(args[2] != args[3], "model and report paths must differ")
+assert(not io.file_exists(args[2]) and not io.file_exists(args[3]), "choose new output paths")
+
+let train = vision.load_csv(args[0], 8, 8, 10, 16)
+assert(vision.info(train)["samples"] == 3823, "expected the official 3,823-row UCI training split")
+let model = vision.classifier(8, 8, 10, 64, 16, 42)
+let before = vision.evaluate(model, train)
+let training = vision.fit(model, train, 40, 32, 0.003, 17)
+let final_train = vision.evaluate(model, train)
+
+# The held-out split is first loaded after training ends.
+let heldout = vision.load_csv(args[1], 8, 8, 10, 16)
+assert(vision.info(heldout)["samples"] == 1797, "expected the official 1,797-row UCI test split")
+let metrics = vision.evaluate(model, heldout)
+vision.save(model, args[2])
+
+# Verify that the checkpoint is usable without retraining.
+let reloaded = vision.load(args[2])
+let restored = vision.evaluate(reloaded, heldout)
+assert(restored["confusion"] == metrics["confusion"], "checkpoint reproduces held-out predictions")
+
+let first_example = vision.sample(heldout, 0)
+let output = {
+    "dataset": "UCI Optical Recognition of Handwritten Digits (doi:10.24432/C50P49)",
+    "model": vision.info(model),
+    "optimizer": {"name": "Adam", "epochs": 40, "batch_size": 32, "rate": 0.003, "init_seed": 42, "shuffle_seed": 17},
+    "training_before": before,
+    "training_after": final_train,
+    "heldout": restored,
+    "first_heldout": {"label": first_example["label"], "prediction": vision.predict(reloaded, first_example["pixels"])},
+    "learning_curve": training["history"]
+}
+io.write_file(args[3], json.to_json_pretty(output) + "\n")
+print "Training samples: " + final_train["samples"]
+print "Held-out: " + restored["correct"] + "/" + restored["samples"] + " (" + (restored["accuracy"] * 100) + "%)"
+print "Saved checkpoint: " + args[2]

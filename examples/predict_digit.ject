@@ -1,0 +1,15 @@
+import "../src/lib" as vision
+import "system" as system
+
+let args = system.args()
+if len(args) != 3 then
+    print "Usage: ject examples/predict_digit.ject MODEL_JSON TEST_CSV ROW_INDEX"
+    system.exit(2)
+end
+let model = vision.load(args[0])
+let dataset = vision.load_csv(args[1], 8, 8, 10, 16)
+let index = to_int(args[2])
+let example = vision.sample(dataset, index)
+let prediction = vision.predict(model, example["pixels"])
+print "Expected: " + example["label"] + "; predicted: " + prediction["label"]
+print prediction["probabilities"]

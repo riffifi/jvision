@@ -1,0 +1,14 @@
+import "../src/lib" as vision
+import "../src/pgm" as pgm
+import "system" as system
+
+let args = system.args()
+if len(args) < 2 or len(args) > 3 or (len(args) == 3 and args[2] != "--invert") then
+    print "Usage: ject examples/predict_pgm.ject MODEL_JSON IMAGE.pgm [--invert]"
+    system.exit(2)
+end
+let model = vision.load(args[0])
+let pixels = pgm.read_digit(args[1], len(args) == 3)
+let prediction = vision.predict(model, pixels)
+print "Predicted:", prediction["label"]
+print "Class probabilities:", prediction["probabilities"]

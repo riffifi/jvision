@@ -1,8 +1,18 @@
 # JVision 0.1.0
 
-[Download the standalone source, tests, and examples](jvision-0.1.0.zip). Unpack the ZIP first and run the commands below from that folder.
+## Install from GitHub
 
-![JVision predicts 0 on the bundled image; the official UCI held-out accuracy was 96.16%.](digit-demo.png)
+From a Ject 1.0 application directory:
+
+```sh
+ject add jvision --git https://github.com/riffifi/jvision --branch main
+ject native trust jvision
+ject install --locked
+```
+
+Review the native Rust source before trusting it. A Rust toolchain is also required.
+
+![JVision predicts 0 on the bundled image; the official UCI held-out accuracy was 96.16%.](docs/digit-demo.png)
 
 A CPU-only grayscale image classifier for [Ject 1.0](https://github.com/riffifi/ject), with a Ject API and a private Rust numerical backend. It trains a dense ReLU network with a softmax output using mini-batch Adam. No Python, GPU, external ML runtime, or system image library is needed.
 

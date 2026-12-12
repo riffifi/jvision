@@ -1,0 +1,87 @@
+import "io" as io
+
+fn words(text)
+    let result = []
+    let word = ""
+    let comment = false
+    for ch in split(text, "") do
+        if comment then
+            if ch == "\n" or ch == "\r" then
+                comment = false
+            end
+        elseif ch == "#" or ch == " " or ch == "\t" or ch == "\r" or ch == "\n" then
+            if word != "" then
+                result.push(word)
+                word = ""
+            end
+            if ch == "#" then
+                comment = true
+            end
+        else
+            word = word + ch
+            assert(len(word) <= 8, "PGM: token is too long")
+        end
+    end
+    if word != "" then
+        result.push(word)
+    end
+    return result
+end
+
+fn unsigned(token, maximum)
+    for ch in split(token, "") do
+        assert(ch in "0123456789", "PGM: expected an unsigned integer")
+    end
+    let value = to_int(token)
+    assert(value <= maximum, "PGM: value is out of range")
+    return value
+end
+
+# Returns the 64 row-major light-on-dark values (0..16) expected by
+# the included UCI Optical Digits model.
+export fn parse_digit(text, invert=false)
+    assert(type_of(text) == "string" and len(text) <= 16384, "PGM: expected at most 16 KiB of plain PGM text")
+    assert(type_of(invert) == "boolean", "PGM: invert must be a boolean")
+    let tokens = words(text)
+    assert(len(tokens) >= 4 and tokens[0] == "P2", "PGM: expected plain P2 encoding")
+    let width = unsigned(tokens[1], 32)
+    let height = unsigned(tokens[2], 32)
+    let maximum = unsigned(tokens[3], 65535)
+    assert(width == height and (width == 8 or width == 32), "PGM: expected 8x8 or 32x32 pixels")
+    assert(maximum >= 1 and len(tokens) == 4 + width * height, "PGM: invalid range or wrong pixel count")
+    let raw = []
+    for i in 4..len(tokens) do
+        let value = unsigned(tokens[i], maximum)
+        if invert then
+            value = maximum - value
+        end
+        raw.push(value)
+    end
+    let result = []
+    if width == 8 then
+        for value in raw do
+            result.push(value * 16.0 / maximum)
+        end
+    else
+        for by in 0..8 do
+            for bx in 0..8 do
+                let count = 0
+                for y in 0..4 do
+                    for x in 0..4 do
+                        let index = (by * 4 + y) * 32 + bx * 4 + x
+                        if raw[index] * 2 >= maximum then
+                            count += 1
+                        end
+                    end
+                end
+                result.push(count)
+            end
+        end
+    end
+    return result
+end
+
+export fn read_digit(path, invert=false)
+    assert(io.is_file(path), "PGM: expected a regular file")
+    return parse_digit(io.read_file(path), invert)
+end

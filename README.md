@@ -56,7 +56,7 @@ ject test
 # Run inference on a bundled plain PGM image (no dataset download needed).
 ject examples/predict_pgm.ject models/optdigits-mlp.json examples/sample-zero.pgm
 # Fetch and verify the official dataset: requires curl, unzip, sha256sum.
-./scripts/fetch-optdigits.sh
+sh scripts/fetch-optdigits.sh
 # Run inference now using the bundled weights; row index is zero-based.
 ject examples/predict_digit.ject models/optdigits-mlp.json data/optdigits.tes 0
 # Train another model (the two output filenames must be unused).

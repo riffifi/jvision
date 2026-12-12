@@ -1,0 +1,20 @@
+import "../src/pgm" as pgm
+
+let line = "1 0 0 0 0 0 0 0\n"
+let text = "P2\n# test comment\n8 8\n1\n" + repeat(line, 8)
+let pixels = pgm.parse_digit(text)
+assert(len(pixels) == 64 and pixels[0] == 16 and pixels[1] == 0 and pixels[8] == 16)
+let inverted = pgm.parse_digit(text, true)
+assert(inverted[0] == 0 and inverted[1] == 16)
+let full = pgm.parse_digit("P2\r\n32 32\n255\n" + repeat("255 ", 1024))
+assert(len(full) == 64 and full[0] == 16 and full[63] == 16)
+let invalid = 0
+for bad in ["P5\n8 8\n1", "P2\n6 6\n1", "P2\n8 8\n1\n" + repeat("2 ", 64)] do
+    try
+        pgm.parse_digit(bad)
+    catch e
+        assert("PGM:" in to_string(e))
+        invalid += 1
+    end
+end
+assert(invalid == 3)

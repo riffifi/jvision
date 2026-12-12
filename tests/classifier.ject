@@ -1,0 +1,33 @@
+import "../src/lib" as vision
+
+let images = [[1, 0, 0, 0], [1, 0.1, 0, 0], [0.8, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0.2, 1], [0, 0, 0, 0.8]]
+let data = vision.dataset(images, [0, 0, 0, 1, 1, 1], 2, 2, 2, 1)
+let model = vision.classifier(2, 2, 2, 8, 1, 42)
+let before = vision.evaluate(model, data)
+let fit = vision.fit(model, data, 90, 2, 0.01, 17)
+let after = vision.evaluate(model, data)
+assert(vision.info(data)["samples"] == 6, "dataset count")
+assert(fit["trained_epochs"] == 90, "fit reports epochs")
+assert(after["accuracy"] == 1, "model learns both classes")
+assert(after["mean_loss"] < before["mean_loss"], "training reduced loss")
+assert(after["confusion"] == [[3, 0], [0, 3]], "confusion true-class rows and predicted columns")
+assert(vision.predict(model, [0.9, 0, 0, 0])["label"] == 0, "prediction on nearby inputs")
+assert(vision.predict(model, [0, 0, 0, 0.9])["label"] == 1, "prediction on second class")
+
+let rejected = 0
+try
+    vision.predict(model, [0, 0, 3, 0])
+catch _
+    rejected = rejected + 1
+end
+try
+    vision.fit(model, data, 1, 1, 9)
+catch _
+    rejected = rejected + 1
+end
+try
+    vision.evaluate(model, vision.dataset([[1, 0, 0, 0]], [0], 4, 1, 2, 1))
+catch _
+    rejected = rejected + 1
+end
+assert(rejected == 3, "rejects invalid pixels, rate, and dataset shape")

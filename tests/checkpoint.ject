@@ -1,0 +1,21 @@
+import "../src/lib" as vision
+
+# The bundled trained checkpoint is loadable without accessing the dataset.
+let model = vision.load("models/optdigits-mlp.json")
+let metadata = vision.info(model)
+assert(metadata["spec"] == {"width": 8, "height": 8, "classes": 10, "pixel_max": 16.0}, "checkpoint metadata")
+assert(metadata["trained_epochs"] == 40, "checkpoint is trained")
+let pixels = []
+let i = 0
+while i < 64 do
+    pixels = push(pixels, 0)
+    i = i + 1
+end
+let prediction = vision.predict(model, pixels)
+let probabilities = prediction["probabilities"]
+assert(len(probabilities) == 10, "checkpoint emits one probability per class")
+let total = 0.0
+for probability in probabilities do
+    total = total + probability
+end
+assert(total >= 0.99999 and total <= 1.00001, "probabilities sum to one")
